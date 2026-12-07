@@ -1,8 +1,146 @@
-# Gestão de Alunos API
+# Student Management API: API Test Automation
 
-API REST para gestão de alunos, disciplinas, notas e trabalhos, com persistência em MongoDB.
+🇺🇸 [English](#english) · 🇧🇷 [Português](#português)
 
-## Descrição
+![Tests](https://github.com/reinaldoakabane/gestao-de-alunos-api/actions/workflows/tests.yml/badge.svg)
+
+---
+
+## English
+
+REST API test automation for a student management system, built during my postgraduate program in Test Automation.
+
+The API itself was provided as a course base (forked from [juliodelimas/gestao-de-alunos-api](https://github.com/juliodelimas/gestao-de-alunos-api)). My work in this repository is the **test suite**, the **CI pipeline** and the **migration of persistence to MongoDB**.
+
+### Tech stack
+
+| Area | Tools |
+|---|---|
+| Test runner | Mocha |
+| Assertions | Chai |
+| HTTP testing | Supertest |
+| Test data | Faker, JSON fixtures |
+| Auth | JWT (admin and student roles) |
+| Database | MongoDB (Mongoose) |
+| CI | GitHub Actions with a MongoDB service container and GitHub Secrets |
+
+### What is tested
+
+The suite runs an end-to-end flow through the API, covering both user roles:
+
+| # | Scenario | Expected |
+|---|---|---|
+| 1 | Admin logs in with valid credentials | JWT token returned |
+| 2 | Admin logs in with a wrong password | `401` and error message |
+| 3 | Admin creates a new student (random data from Faker) | `201` and student `id` |
+| 4 | Admin enrolls the student in a course | `201` |
+| 5 | Student logs in with the new account | JWT token returned |
+| 6 | Student submits an assignment for the course | `201` |
+
+Each run creates a new student with random data, so tests don't depend on leftover records.
+
+### Project structure
+
+```
+test/
+├── data/                   # JSON fixtures (course id, default password)
+├── helpers/                # Login helpers for admin and student tokens
+└── gestao-alunos.test.js   # API test suite
+.github/workflows/
+└── tests.yml               # CI pipeline
+```
+
+### Running locally
+
+Requirements: Node.js 20+ and a running MongoDB instance.
+
+```bash
+npm ci
+cp .env.example .env   # set MONGODB_URI, ADMIN_EMAIL and ADMIN_PASSWORD
+npm test
+```
+
+### CI pipeline
+
+The workflow in `.github/workflows/tests.yml` runs on every push and pull request to `main`:
+
+1. Starts a **MongoDB 7** service container with a health check
+2. Sets up Node.js 20 with npm cache
+3. Installs dependencies with `npm ci`
+4. Runs the test suite, reading admin credentials from **GitHub Secrets** (no credentials in the code)
+
+---
+
+## Português
+
+Automação de testes de uma API REST de gestão de alunos, desenvolvida durante minha pós-graduação em Automação de Testes.
+
+A API foi fornecida como base do curso (fork de [juliodelimas/gestao-de-alunos-api](https://github.com/juliodelimas/gestao-de-alunos-api)). Meu trabalho neste repositório é a **suíte de testes**, a **pipeline de CI** e a **migração da persistência para MongoDB**.
+
+### Tecnologias
+
+| Área | Ferramentas |
+|---|---|
+| Execução dos testes | Mocha |
+| Asserções | Chai |
+| Requisições HTTP | Supertest |
+| Massa de dados | Faker, fixtures em JSON |
+| Autenticação | JWT (perfis de administrador e aluno) |
+| Banco de dados | MongoDB (Mongoose) |
+| CI | GitHub Actions com container de MongoDB e GitHub Secrets |
+
+### O que é testado
+
+A suíte percorre um fluxo completo na API, cobrindo os dois perfis de usuário:
+
+| # | Cenário | Resultado esperado |
+|---|---|---|
+| 1 | Administrador faz login com credenciais válidas | Token JWT retornado |
+| 2 | Administrador faz login com senha incorreta | `401` e mensagem de erro |
+| 3 | Administrador cadastra um aluno (dados aleatórios com Faker) | `201` e `id` do aluno |
+| 4 | Administrador matricula o aluno em uma disciplina | `201` |
+| 5 | Aluno faz login com a conta criada | Token JWT retornado |
+| 6 | Aluno registra a entrega de um trabalho | `201` |
+
+Cada execução cria um aluno novo com dados aleatórios, então os testes não dependem de registros antigos.
+
+### Estrutura
+
+```
+test/
+├── data/                   # Fixtures em JSON (id da disciplina, senha padrão)
+├── helpers/                # Helpers de login para tokens de admin e aluno
+└── gestao-alunos.test.js   # Suíte de testes da API
+.github/workflows/
+└── tests.yml               # Pipeline de CI
+```
+
+### Como executar
+
+Requisitos: Node.js 20+ e uma instância do MongoDB rodando.
+
+```bash
+npm ci
+cp .env.example .env   # configure MONGODB_URI, ADMIN_EMAIL e ADMIN_PASSWORD
+npm test
+```
+
+### Pipeline de CI
+
+O workflow em `.github/workflows/tests.yml` roda a cada push e pull request na branch `main`:
+
+1. Sobe um container de **MongoDB 7** com health check
+2. Configura o Node.js 20 com cache do npm
+3. Instala as dependências com `npm ci`
+4. Executa a suíte de testes lendo as credenciais do administrador dos **GitHub Secrets** (nenhuma credencial no código)
+
+---
+
+## About the API / Sobre a API
+
+Routes, roles, authentication and seed data are described in the original documentation below and in [`docs/`](docs/).
+
+### Descrição
 
 A API modela um cenário simples de gestão escolar com dois tipos de uso:
 
@@ -27,7 +165,7 @@ O banco de dados é **MongoDB**, acessado via **Mongoose**. Os dados persistem e
 servidor; a carga inicial de dados fake (seed) só é executada uma vez, na primeira vez em que o
 banco está vazio (veja [Dados fake pré-carregados](#dados-fake-pré-carregados) abaixo).
 
-## Stack utilizada
+### Stack utilizada
 
 - **Node.js** com módulos ES (`"type": "module"` no `package.json`)
 - **Express** — framework web e roteamento
@@ -44,7 +182,7 @@ banco está vazio (veja [Dados fake pré-carregados](#dados-fake-pré-carregados
 
 A autenticação é real: senhas com hash (bcrypt) e sessões via JWT assinado.
 
-## Arquitetura do código
+### Arquitetura do código
 
 ```
 src/
@@ -76,7 +214,7 @@ docs/
   openapi.yaml            # especificação Swagger/OpenAPI (fonte da documentação)
 ```
 
-## Instalação e execução
+### Instalação e execução
 
 Pré-requisitos:
 
@@ -97,7 +235,7 @@ npm run dev
 O servidor sobe por padrão em `http://localhost:3000` (pode ser alterado com a variável de
 ambiente `PORT`).
 
-### Configuração do MongoDB
+#### Configuração do MongoDB
 
 Por padrão, a API se conecta a um MongoDB local em
 `mongodb://127.0.0.1:27017/gestao-de-alunos`. Para usar outra instância (ex.: MongoDB Atlas ou um
@@ -111,7 +249,7 @@ Na primeira execução com o banco vazio, a API popula automaticamente as coleç
 dados fake descrito em [Dados fake pré-carregados](#dados-fake-pré-carregados). Em execuções
 seguintes, os dados já existentes são preservados.
 
-## Documentação da API (Swagger)
+### Documentação da API (Swagger)
 
 A documentação completa de todas as rotas, parâmetros, corpos de requisição e respostas está
 disponível em:
@@ -123,7 +261,7 @@ disponível em:
 A raiz da API (`GET /`) também retorna um JSON simples com o nome, descrição e o link para a
 documentação.
 
-## Autenticação
+### Autenticação
 
 A API usa **JWT** (`Authorization: Bearer <token>`). Todas as rotas exigem um token válido,
 exceto `POST /api/auth/login`.
@@ -149,7 +287,7 @@ exceto `POST /api/auth/login`.
 No Swagger UI (`/api-docs`), clique em **Authorize** e informe `Bearer <token>` para testar as
 rotas protegidas diretamente pela interface.
 
-### Regras de autorização
+#### Regras de autorização
 
 - **`/api/admin/*`** — exige token com papel `admin`. É aqui que alunos, disciplinas e notas são
   cadastrados; apenas o administrador tem acesso.
@@ -161,19 +299,19 @@ rotas protegidas diretamente pela interface.
   inicial de acesso desse aluno (campo `senha`, obrigatório no cadastro).
 - Senhas nunca são retornadas pela API — são armazenadas apenas como hash (bcrypt).
 
-## Dados fake pré-carregados
+### Dados fake pré-carregados
 
 Na primeira vez que a API sobe com o banco vazio, o seed popula o MongoDB com os dados abaixo (ids
 legíveis, para facilitar testes manuais via Swagger UI ou curl). Todas as senhas abaixo são apenas
 para demonstração.
 
-### Administrador (`/api/auth/login`)
+#### Administrador (`/api/auth/login`)
 
 | id               | nome                       | email             | senha    |
 |------------------|-----------------------------|-------------------|----------|
 | `admin-principal`| Administrador do Sistema   | admin@escola.com  | admin123 |
 
-### Alunos (`/api/admin/alunos`)
+#### Alunos (`/api/admin/alunos`)
 
 | id                   | nome          | email                       | matrícula | senha  |
 |----------------------|---------------|------------------------------|-----------|--------|
@@ -181,7 +319,7 @@ para demonstração.
 | `aluno-bruno-lima`   | Bruno Lima    | bruno.lima@example.com      | 2024002   | 123456 |
 | `aluno-carla-mendes` | Carla Mendes  | carla.mendes@example.com    | 2024003   | 123456 |
 
-### Disciplinas (`/api/admin/disciplinas`)
+#### Disciplinas (`/api/admin/disciplinas`)
 
 | id                            | nome              | código  | carga horária |
 |--------------------------------|-------------------|---------|----------------|
@@ -189,7 +327,7 @@ para demonstração.
 | `disciplina-historia`          | História          | HIS101  | 40h            |
 | `disciplina-programacao-web`   | Programação Web   | PRW201  | 80h            |
 
-### Matrículas
+#### Matrículas
 
 | aluno         | disciplina         |
 |---------------|---------------------|
@@ -199,7 +337,7 @@ para demonstração.
 | Bruno Lima    | História            |
 | Carla Mendes  | Programação Web     |
 
-### Notas (`/api/admin/notas`)
+#### Notas (`/api/admin/notas`)
 
 | aluno         | disciplina         | tipo         | valor |
 |---------------|---------------------|--------------|-------|
@@ -209,7 +347,7 @@ para demonstração.
 | Bruno Lima    | História            | participação | 7.5   |
 | Carla Mendes  | Programação Web     | prova        | 10    |
 
-### Trabalhos (`/api/admin/trabalhos`)
+#### Trabalhos (`/api/admin/trabalhos`)
 
 | aluno         | disciplina    | título                                  | status      |
 |---------------|---------------|-------------------------------------------|-------------|
@@ -217,7 +355,7 @@ para demonstração.
 | Bruno Lima    | História      | Linha do Tempo - Revolução Industrial     | corrigido (nota 8.0) |
 | Carla Mendes  | Programação Web | Landing Page Responsiva                 | entregue    |
 
-### Exemplos rápidos de uso
+#### Exemplos rápidos de uso
 
 ```bash
 # Login como admin
