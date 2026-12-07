@@ -2,7 +2,7 @@
 
 🇺🇸 [English](#english) · 🇧🇷 [Português](#português)
 
-![Tests](https://github.com/reinaldoakabane/gestao-de-alunos-api/actions/workflows/tests.yml/badge.svg)
+[![Tests](https://github.com/reinaldoakabane/student-management-api-tests/actions/workflows/tests.yml/badge.svg)](https://github.com/reinaldoakabane/student-management-api-tests/actions/workflows/tests.yml)
 
 ---
 
